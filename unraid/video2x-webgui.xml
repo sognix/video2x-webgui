@@ -21,7 +21,11 @@ Both can be used together. Tested on RTX 3090 and RTX 5060 Ti.&#xD;
 The web UI has no login: anyone who can reach the port can upload, start jobs and delete logs. Keep it on your LAN or behind a reverse proxy with authentication.&#xD;
 &#xD;
 Unofficial, not affiliated with the Video2X project.</Overview>
-  <Changes>### v1.0.3&#xD;
+  <Changes>### v1.0.4&#xD;
+- Updated backend dependencies to the latest stable versions.&#xD;
+- Built with Video2X 6.4.0.&#xD;
+&#xD;
+### v1.0.3&#xD;
 - Images are pushed with a plain Docker v2 manifest again, so the Unraid update check works (it showed "not available" for images with an OCI manifest).&#xD;
 - Built with Video2X 6.4.0.&#xD;
 &#xD;

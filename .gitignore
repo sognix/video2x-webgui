@@ -4,4 +4,4 @@ __pycache__/
 venv/
 
 # Local release helper; not part of the public repo.
-release.py
+tools/release.py

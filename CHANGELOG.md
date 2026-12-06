@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 each release also names the Video2X version its image was built with.
 
+## [v1.0.4] - 2026-12-06
+
+Built with Video2X 6.4.0.
+
+- Updated backend dependencies to the latest stable versions.
+
 ## [v1.0.3] - 2026-11-05
 
 Built with Video2X 6.4.0.
