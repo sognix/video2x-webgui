@@ -3,6 +3,15 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 each release also names the Video2X version its image was built with.
 
+## [v1.1.0] - 2026-12-16
+
+Built with Video2X 6.4.0.
+
+- [NEW] Added realesr-generalv3 and realesr-generalv3-wdn as selectable 4x Real-ESRGAN models. [WARN] Not officially supported by video2x.
+- [NEW] Added a warning when a model is not officially included in the bundled Video2X release.
+- [NEW] Added a job log note when a model is passed to Video2X under a different model name.
+- [NEW] Added screenshots to the Unraid template.
+
 ## [v1.0.4] - 2026-12-06
 
 Built with Video2X 6.4.0.

@@ -21,7 +21,14 @@ Both can be used together. Tested on RTX 3090 and RTX 5060 Ti.&#xD;
 The web UI has no login: anyone who can reach the port can upload, start jobs and delete logs. Keep it on your LAN or behind a reverse proxy with authentication.&#xD;
 &#xD;
 Unofficial, not affiliated with the Video2X project.</Overview>
-  <Changes>### v1.0.4&#xD;
+  <Changes>### v1.1.0&#xD;
+- [NEW] Added realesr-generalv3 and realesr-generalv3-wdn as selectable 4x Real-ESRGAN models. [WARN] Not officially supported by video2x.&#xD;
+- [NEW] Added a warning when a model is not officially included in the bundled Video2X release.&#xD;
+- [NEW] Added a job log note when a model is passed to Video2X under a different model name.&#xD;
+- [NEW] Added screenshots to the Unraid template.&#xD;
+- Built with Video2X 6.4.0.&#xD;
+&#xD;
+### v1.0.4&#xD;
 - Updated backend dependencies to the latest stable versions.&#xD;
 - Built with Video2X 6.4.0.&#xD;
 &#xD;
