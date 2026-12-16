@@ -304,7 +304,9 @@ def build_args(req: ProcessingOptions, input_abs: Path, output_abs: Path) -> lis
         args += ["--libplacebo-shader", str(opts.get("shader", "anime4k-v4-a"))]
     elif req.processor == "realesrgan":
         args += ["-s", str(opts.get("scaling_factor", "4"))]
-        args += ["--realesrgan-model", str(opts.get("model", "realesr-animevideov3"))]
+        renamed = catalog.renamed_model(req.processor, opts)
+        model = renamed["video2x_model"] if renamed else str(opts.get("model", "realesr-animevideov3"))
+        args += ["--realesrgan-model", model]
     elif req.processor == "realcugan":
         args += ["-s", str(opts.get("scaling_factor", "2"))]
         args += ["-n", str(opts.get("noise_level", "0"))]
@@ -341,6 +343,7 @@ async def create_job(req: JobRequest):
         str(input_abs.relative_to(VIDEOS_ROOT)),
         str(output_abs.relative_to(VIDEOS_ROOT)),
         device=req.device,
+        renamed_model=catalog.renamed_model(req.processor, req.options),
     )
     return job.summary()
 
@@ -392,7 +395,9 @@ async def create_batch(req: BatchRequest):
         raise HTTPException(400, "no Vulkan devices available to run the batch on")
 
     batch_name = "/batch" if str(rel_dir) == "." else f"/batch/{rel_dir}"
-    jobs = manager.start_batch(items, device_indices, batch_name)
+    jobs = manager.start_batch(
+        items, device_indices, batch_name, renamed_model=catalog.renamed_model(req.processor, req.options)
+    )
     return {"jobs": [j.summary() for j in jobs], "devices_used": device_indices}
 
 
@@ -440,6 +445,7 @@ async def create_clip(req: ClipRequest):
         device=req.device,
         kind="clip",
         temp_files=[str(cut), str(rendered)],
+        renamed_model=catalog.renamed_model(req.processor, req.options),
     )
     return job.summary()
 

@@ -32,6 +32,19 @@ the official Video2X release binary this image installs. Listed per Video2X's ow
 | RIFE ncnn Vulkan | MIT License | https://github.com/nihui/rife-ncnn-vulkan |
 | ncnn | BSD 3-Clause License | https://github.com/Tencent/ncnn |
 
+## Real-ESRGAN general v3 models
+
+- **Files:** `realesr-generalv3-x4` and `realesr-generalv3-wdn-x4` (`.param` / `.bin`, ncnn
+  format), in `/app/models` in the image
+- **Taken from:** the Video2X repository at commit
+  [`7db9c18`](https://github.com/k4yt3x/video2x/tree/7db9c18d6278bbad9c3eda0e4e4ae210f9a688eb/models/realesrgan),
+  downloaded unmodified at image build time. They are not part of a Video2X release yet,
+  so this image adds them itself. Each is stored under the file name
+  `realesr-animevideov3-x4` in its own folder, the name Video2X 6.4.0 accepts — the
+  content is unchanged.
+- **Origin:** Real-ESRGAN by Xintao Wang — https://github.com/xinntao/Real-ESRGAN
+- **License:** BSD 3-Clause License
+
 ## FFmpeg (Ubuntu package)
 
 - **Used for:** preview clips and video info (`ffmpeg` / `ffprobe` in `/usr/bin`), run as
