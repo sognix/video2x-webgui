@@ -5,3 +5,6 @@ venv/
 
 # Local release helper; not part of the public repo.
 tools/release.py
+
+# Local notes for Claude Code sessions; not part of the public repo.
+CLAUDE.md

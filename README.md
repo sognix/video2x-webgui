@@ -39,6 +39,8 @@ GPUs, and runs whole folders unattended.
 |---|---|
 | ![Batch folder with per-file video info](docs/screenshots/run-batch.png) | ![Preview clip playing in its job card](docs/screenshots/preview-clip.png) |
 
+![Model choice: the sideloaded realesr-generalv3 with its note](docs/screenshots/run-model.png)
+
 ## Requirements
 
 - An **x86-64 (amd64)** Docker host.
@@ -178,9 +180,13 @@ To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
   default. It rarely matters: the upscaling runs on the GPU either way.
 - **NVENC encoding** (`h264_nvenc` / `hevc_nvenc`) currently fails with a `pts < dts`
   muxing error in Video2X; use a CPU encoder such as `libx264` / `libx265`.
-- Only the models bundled with Video2X are available. Supported combinations:
+- Only the models bundled with Video2X are available, plus `realesr-generalv3`: it is in
+  the Video2X repository but in no release yet, so the image adds the weights itself and
+  passes them to Video2X 6.4.0 under the name `realesr-animevideov3` (the UI and the job
+  log say so). Supported combinations:
   - **RIFE**: `rife-v4.6`, `rife-v4.25`, `rife-v4.25-lite`, `rife-v4.26`
-  - **Real-ESRGAN**: `realesr-animevideov3` (2x/3x/4x); `realesrgan-plus-anime` and `realesrgan-plus` (4x only)
+  - **Real-ESRGAN**: `realesr-animevideov3` (2x/3x/4x); `realesrgan-plus-anime` and `realesrgan-plus` (4x only);
+    `realesr-generalv3` and `realesr-generalv3-wdn` (4x only, sideloaded — not official Video2X models, no guarantee)
   - **Real-CUGAN**: `models-nose` (2x, noise 0); `models-pro` (2x/3x, noise 0 or 3);
     `models-se` (2x any noise, 3x/4x noise 0 or 3)
   - **libplacebo**: all 7 bundled shaders, any resolution

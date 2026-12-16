@@ -46,6 +46,29 @@ RUN \
     /var/lib/apt/lists/* \
     /tmp/*
 
+# Real-ESRGAN general v3 weights (realesr-generalv3, -wdn): in the Video2X repository
+# since commit afa37f9, but in no Video2X release yet (6.4.0 doesn't accept the name).
+# Each goes into its own folder under the file name of realesr-animevideov3, which
+# Video2X does accept; jobs with these models run in that folder, where Video2X looks
+# for model files first (catalog.py, "realesr-generalv3"). Pinned to a commit and
+# checked by hash. Drop this once a Video2X release ships the models itself.
+ARG VIDEO2X_MODELS_COMMIT=7db9c18d6278bbad9c3eda0e4e4ae210f9a688eb
+RUN \
+  echo "**** add realesr-generalv3 models ****" && \
+  base="https://raw.githubusercontent.com/k4yt3x/video2x/${VIDEO2X_MODELS_COMMIT}/models/realesrgan" && \
+  for model in realesr-generalv3 realesr-generalv3-wdn; do \
+    dir="/app/models/${model}/models/realesrgan" && \
+    mkdir -p "${dir}" && \
+    curl -fsSL -o "${dir}/realesr-animevideov3-x4.param" "${base}/${model}-x4.param" && \
+    curl -fsSL -o "${dir}/realesr-animevideov3-x4.bin" "${base}/${model}-x4.bin" || exit 1; \
+  done && \
+  printf '%s  %s\n' \
+    c39f063276971559c79dfdcb2586430191d5c1e7cd005f35a50e6305f74560a0 /app/models/realesr-generalv3/models/realesrgan/realesr-animevideov3-x4.param \
+    bfdfaebf0b26be9442faa30b8cec617fe04a808ae2aa3616ece85b92d81ae0ce /app/models/realesr-generalv3/models/realesrgan/realesr-animevideov3-x4.bin \
+    c39f063276971559c79dfdcb2586430191d5c1e7cd005f35a50e6305f74560a0 /app/models/realesr-generalv3-wdn/models/realesrgan/realesr-animevideov3-x4.param \
+    26a607eb84bd114cde27ea9728de9fdeef4e1c33f4f92d88c5a7822b183857c9 /app/models/realesr-generalv3-wdn/models/realesrgan/realesr-animevideov3-x4.bin \
+    | sha256sum -c -
+
 # add web app and local files
 COPY /app /app
 RUN \

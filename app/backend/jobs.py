@@ -83,6 +83,8 @@ class Job:
     move_input_to: str | None = None  # on success, move the input file into this folder (batch "done/")
     temp_files: list[str] = field(default_factory=list)  # deleted when the job is removed from history
     log_path: str | None = None  # this job's file under /logs, once it has started
+    # model Video2X gets under another name (catalog.renamed_model): run in its workdir
+    renamed_model: dict | None = None
     status: str = "queued"  # queued, running, done, error, cancelled
     progress: float = 0.0
     frame: int = 0
@@ -221,6 +223,7 @@ class JobManager:
         device: int,
         kind: str = "job",
         temp_files: list[str] | None = None,
+        renamed_model: dict | None = None,
     ) -> Job:
         """Queue a single job on one device, behind whatever that device already has."""
         job_id = uuid.uuid4().hex[:12]
@@ -231,6 +234,7 @@ class JobManager:
             output_path=output_path,
             kind=kind,
             temp_files=temp_files or [],
+            renamed_model=renamed_model,
         )
         self.jobs[job_id] = job
         self._pin_device(job, device)
@@ -244,6 +248,7 @@ class JobManager:
         items: list[tuple[list[str], str, str, str | None]],
         device_indices: list[int],
         batch_name: str,
+        renamed_model: dict | None = None,
     ) -> list[Job]:
         """Put every file of a batch into the shared pool. Whichever of the given
         devices runs out of its own work first takes the next file from there.
@@ -265,6 +270,7 @@ class JobManager:
                 batch_name=batch_name,
                 allowed_devices=list(device_indices),
                 move_input_to=move_input_to,
+                renamed_model=renamed_model,
             )
             self.jobs[job_id] = job
             jobs.append(job)
@@ -507,12 +513,20 @@ class JobManager:
                 job.log_file = None
                 logger.warning("cannot write job log %s: %s", log_path, exc)
                 job._append_log(f"[warning] could not write the log file {log_path}: {exc}")
+        renamed = job.renamed_model
+        if renamed:
+            job._append_log(
+                f"[webgui] model {renamed['model']} is not part of this Video2X release: its "
+                f"weights are passed to Video2X as {renamed['video2x_model']} (files in "
+                f"{renamed['workdir']}), so the log below names {renamed['video2x_model']}"
+            )
         try:
             process = await asyncio.create_subprocess_exec(
                 self.video2x_bin,
                 *job.args,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.STDOUT,
+                cwd=renamed["workdir"] if renamed else None,
             )
         except FileNotFoundError:
             job.status = "error"

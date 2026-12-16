@@ -14,6 +14,7 @@
   --accent2-text: #ffffff;
   --danger: #d64545;
   --ok: #2fa84f;
+  --warn: #b45309; /* amber: "careful", not an error (sideloaded models) */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -27,6 +28,7 @@
     --accent-text: #0b0b0d;
     --accent2: #2dd4bf;
     --accent2-text: #0b0b0d;
+    --warn: #fbbf24;
   }
 }
 
@@ -205,6 +207,10 @@ button:disabled {
 
 .hint.warning {
   color: var(--danger);
+}
+
+.hint.caution {
+  color: var(--warn);
 }
 
 .scroll-box {

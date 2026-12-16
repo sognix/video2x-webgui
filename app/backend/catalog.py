@@ -12,6 +12,16 @@ ncnn/Vulkan filter pipeline reliably breaks. Values here are the ones that
 actually work; the GUI should never offer a choice this catalog doesn't list.
 """
 
+import logging
+from pathlib import Path
+
+logger = logging.getLogger("video2x-web")
+
+# Models the Video2X release doesn't know by name (see the realesr-generalv3 entries
+# below). Their weights are added by the Dockerfile, each in its own folder, under the
+# file name of a model the release does accept.
+EXTRA_MODELS_ROOT = Path("/app/models")
+
 # libplacebo: no constraints, every field is independent
 LIBPLACEBO = {
     "label": "libplacebo (GLSL shaders / Anime4K)",
@@ -81,6 +91,44 @@ REALESRGAN = {
             "description": (
                 "General purpose — real photos and live-action footage (not anime). This is "
                 "the original ESRGAN network, the heaviest of the three models here."
+            ),
+        },
+        # Not in Video2X 6.4.0: the weights were added upstream after that release
+        # (commit afa37f9) and 6.4.0 rejects the name. Video2X looks for model files
+        # relative to its working directory first, so the job runs in `workdir`, where
+        # these weights carry the file name of `video2x_model`. When a Video2X release
+        # ships realesr-generalv3 itself, drop video2x_model/workdir and the Dockerfile
+        # download.
+        "realesr-generalv3": {
+            "scales": [4],
+            "video2x_model": "realesr-animevideov3",
+            "workdir": str(EXTRA_MODELS_ROOT / "realesr-generalv3"),
+            "description": (
+                "General purpose — real photos and live-action footage. Compact and much "
+                "faster than realesrgan-plus."
+            ),
+            # shown below the description in the warning color
+            "warning": (
+                "Sideloaded: not officially part of Video2X 6.4.0, so no guarantee it works "
+                "or keeps working. Video2X only accepts the name realesr-animevideov3, so "
+                "these weights are passed to it under that name — the job log names "
+                "realesr-animevideov3, but realesr-generalv3 is what runs."
+            ),
+        },
+        "realesr-generalv3-wdn": {
+            "scales": [4],
+            "video2x_model": "realesr-animevideov3",
+            "workdir": str(EXTRA_MODELS_ROOT / "realesr-generalv3-wdn"),
+            "description": (
+                "realesr-generalv3 with weak denoising (wdn) — keeps more of the source's "
+                "grain and fine texture; plain realesr-generalv3 denoises strongly and "
+                "looks smoother."
+            ),
+            "warning": (
+                "Sideloaded: not officially part of Video2X 6.4.0, so no guarantee it works "
+                "or keeps working. Video2X only accepts the name realesr-animevideov3, so "
+                "these weights are passed to it under that name — the job log names "
+                "realesr-animevideov3, but realesr-generalv3-wdn is what runs."
             ),
         },
     },
@@ -163,6 +211,44 @@ PROCESSORS = {
     "realcugan": REALCUGAN,
     "rife": RIFE,
 }
+
+
+def _drop_models_without_files():
+    """Hide a renamed model whose weight files are missing (e.g. outside the image).
+
+    A missing file wouldn't fail the job: Video2X would fall back to its own model of
+    that name, and the job would silently run with the wrong weights."""
+    for processor, spec in PROCESSORS.items():
+        for name, model in list(spec.get("models", {}).items()):
+            if "workdir" not in model:
+                continue
+            folder = Path(model["workdir"]) / "models" / processor
+            missing = [
+                path
+                for scale in model["scales"]
+                for path in (
+                    folder / f"{model['video2x_model']}-x{scale}.param",
+                    folder / f"{model['video2x_model']}-x{scale}.bin",
+                )
+                if not path.is_file()
+            ]
+            if missing:
+                logger.warning("model %s not offered, missing: %s", name, ", ".join(map(str, missing)))
+                del spec["models"][name]
+
+
+_drop_models_without_files()
+
+
+def renamed_model(processor: str, options: dict) -> dict | None:
+    """For a model Video2X gets under another name: {"model", "video2x_model",
+    "workdir"} — the job must run in workdir. None for every other model."""
+    spec = PROCESSORS.get(processor) or {}
+    model_name = str(options.get("model", spec.get("default_model", "")))
+    model = spec.get("models", {}).get(model_name)
+    if not model or "workdir" not in model:
+        return None
+    return {"model": model_name, "video2x_model": model["video2x_model"], "workdir": model["workdir"]}
 
 # hwaccel decode is unfinished in video2x itself (confirmed by the maintainer: it
 # only initializes the hardware context, doesn't do the required GPU<->CPU frame

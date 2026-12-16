@@ -45,6 +45,10 @@ Unofficial, not affiliated with the Video2X project.</Overview>
   <WebUI>http://[IP]:[PORT:3000]/</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/sognix/video2x-webgui/main/unraid/video2x-webgui.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/sognix/video2x-webgui/main/unraid/video2x-webgui.png</Icon>
+  <Screenshot>https://raw.githubusercontent.com/sognix/video2x-webgui/main/docs/screenshots/status.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/sognix/video2x-webgui/main/docs/screenshots/run-batch.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/sognix/video2x-webgui/main/docs/screenshots/preview-clip.png</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/sognix/video2x-webgui/main/docs/screenshots/run-model.png</Screenshot>
   <ExtraParams/>
   <PostArgs/>
   <CPUset/>

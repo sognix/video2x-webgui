@@ -265,6 +265,10 @@ function renderProcessorFields() {
     container.appendChild(modelLabel);
     const modelNote = makeNote(spec.models[modelSelect.value].description || "");
     container.appendChild(modelNote);
+    // e.g. a sideloaded model that isn't part of the Video2X release (catalog "warning")
+    const modelWarning = makeNote("");
+    modelWarning.classList.add("caution");
+    container.appendChild(modelWarning);
 
     const scaleLabel = document.createElement("label");
     scaleLabel.textContent = "Scaling factor";
@@ -275,6 +279,9 @@ function renderProcessorFields() {
 
     const refreshScales = () => {
       modelNote.textContent = spec.models[modelSelect.value].description || "";
+      const warning = spec.models[modelSelect.value].warning;
+      modelWarning.textContent = warning ? "⚠ " + warning : "";
+      modelWarning.hidden = !warning;
       const scales = spec.models[modelSelect.value].scales;
       scaleSelect.innerHTML = "";
       for (const s of scales) {
