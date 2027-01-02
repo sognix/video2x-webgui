@@ -3,6 +3,12 @@
 All notable changes to this project. Versions follow [Semantic Versioning](https://semver.org/);
 each release also names the Video2X version its image was built with.
 
+## [v1.1.1] - 2027-01-02
+
+Built with Video2X 6.4.0.
+
+- [NEW] Updated backend dependencies: FastAPI 0.170.4, Uvicorn 0.58.0, python-multipart 0.0.37.
+
 ## [v1.1.0] - 2026-12-16
 
 Built with Video2X 6.4.0.
